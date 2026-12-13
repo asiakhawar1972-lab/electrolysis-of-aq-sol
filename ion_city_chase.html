@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Ion City Chase: electrolysis of sodium chloride</title>
+<style>
+:root{--bg:#0b1640;--panel:#152458;--line:#3b56a8;--ink:#fff;--gold:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:10px}
+h1{font-size:1.3rem;margin:4px 0;color:var(--gold)}
+#stage{position:relative;background:var(--panel);border-radius:14px;min-height:240px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:#fff;font-family:inherit;font-weight:bold;text-anchor:middle}
+#card{padding:22px;text-align:center}
+#card h2{font-size:clamp(1.5rem,5vw,2.5rem);color:var(--gold);margin:12px 0}
+#eq{min-height:2.9em;text-align:center;font-size:1.15rem;font-weight:bold;color:var(--gold);padding:8px}
+#sub{min-height:4.4em;background:#050b24;border-radius:10px;padding:10px;text-align:center;margin:8px 0}
+#bar{height:8px;background:#26377a;border-radius:4px;margin-top:8px}
+#fill{height:100%;width:0;background:var(--gold);border-radius:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+button{font:inherit;font-weight:bold;color:#fff;background:#2c47a0;border:2px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold)}
+#note{background:#fff4c2;color:#1c1c1c;border-radius:10px;padding:10px 14px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:8px}
+th{color:var(--gold)}
+tr.row{animation:in .6s both}
+tr.diff{background:#7a1f5c;animation:pulse 1.2s infinite}
+.win{display:inline-block;margin:3px;padding:4px 9px;border-radius:8px;background:#26377a}
+.win.hi{background:var(--gold);color:#111;animation:pulse 1.2s infinite}
+.opt{display:block;width:100%;max-width:440px;margin:7px auto}
+.good{background:#127a43}.bad{background:#a82a3c}
+.splint{animation:flick .25s infinite alternate}
+.pop{animation:pulse .7s infinite;transform-box:fill-box;transform-origin:center}
+.litmus{animation:litmus 5s forwards}
+.paused *{animation-play-state:paused!important}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes pulse{50%{opacity:.6}}
+@keyframes flick{to{opacity:.6}}
+@keyframes litmus{0%,20%{fill:#2f6bff}45%,65%{fill:#ff3b4e}90%,100%{fill:#fff}}
+footer{text-align:center;font-size:.8rem;opacity:.7;padding:8px}
+</style>
+</head>
+<body>
+<main>
+<header style="text-align:center;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:8px;background:var(--panel)">
+  <div style="font-size:1.35rem;font-weight:bold;color:var(--gold)">Designed by Aasia Khawar</div>
+  <q style="display:block;margin-top:4px;font-style:italic;font-size:1.05rem">Learn to brighten your own life, then use that light to add value to the lives of others.</q>
+</header>
+<h1 id="title"></h1>
+<div id="bar"><div id="fill"></div></div>
+<div id="stage">
+  <div id="eq"></div>
+  <svg id="lab" viewBox="0 0 800 485" role="img" aria-label="Electrolysis cell"></svg>
+  <div id="card"></div>
+</div>
+<div id="sub" aria-live="polite">Press Play to begin.</div>
+<div class="ctl">
+  <button id="prev">⏮ Previous</button><button id="play">▶ Play</button>
+  <button id="replay">↻ Replay scene</button><button id="next">Next ⏭</button>
+  <button id="mute">🔊 Mute</button><button id="tn">📝 Teacher note</button>
+  <label>Speed <input id="speed" type="range" min="0.6" max="1.6" step="0.1" value="1"></label>
+</div>
+<div id="note" hidden></div>
+<footer>© Aasia Khawar</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SODI="Na⁺",CHLO="Cl⁻",HYD="H⁺",HOX="OH⁻";
+
+/* ---------- Scenes: each beat is [narration, visual state] ---------- */
+const L=(o={})=>({lab:1,...o});
+const A={lab:1,on:1},C={lab:1,on:1,c:1},D={lab:1,on:1,dil:1};
+const S=[
+{t:"Same salt, different results. Why?",n:"Command words matter: 'explain' needs the ions present, which one is discharged, and why.",b:[
+ ["Welcome to Ion City! Same salt, same electrodes, yet two solutions give different products. Why?",{card:"title"}]]},
+{t:"The set-up",n:"An electrolyte conducts when molten or aqueous because its IONS are free to move. Do not say electrons move through the solution.",b:[
+ ["The battery is our Power Station. Two graphite gates are the electrodes. The cathode is negative and the anode is positive.",L()],
+ ["The electrolyte is a liquid with free moving ions. Electrolysis means breaking it down using electricity. Graphite is inert, so it is not meant to react.",L({eq:"Electrolyte: NaCl(aq)"})],]},
+{t:"Meet the citizens",n:"Aqueous solutions always contain H⁺ and OH⁻ from water. The diagram exaggerates their number: very few water molecules are ionised.",b:[
+ ["Sodium chloride splits into Sodi, the sodium ion, and Chlo, the chloride ion.",L({ions:1,eq:"NaCl(aq) → Na⁺(aq) + Cl⁻(aq)"})],
+ ["A little water also splits into Hydro, the hydrogen ion, and Hydroxy, the hydroxide ion. So four kinds of ion live here.",L({ions:1,eq:"H₂O(l) ⇌ H⁺(aq) + OH⁻(aq)"})],
+ ["Switch on! Positive ions chase to the negative cathode. Negative ions chase to the positive anode. Electrons flow only through the wires, from the anode to the cathode.",{lab:1,on:1,ions:1,eq:"Cations → cathode (−)    Anions → anode (+)"}]]},
+{t:"Part A: concentrated sodium chloride (brine)",n:"Common mistake: writing 'sodium is formed'. Na⁺ moves to the cathode but stays in solution. Hydrogen is discharged instead.",b:[
+ ["At the cathode, Hydro and Sodi compete. Sodium is more reactive than hydrogen, so it stays as an ion. Hydrogen wins and bubbles off.",{...C,eq:"Cathode: 2H⁺(aq) + 2e⁻ → H₂(g)"}],
+ ["Test the gas with a lit splint. A squeaky pop shows it is hydrogen.",{...C,test:"pop",eq:"Cathode: 2H⁺(aq) + 2e⁻ → H₂(g)"}],
+ ["At the anode, chloride and hydroxide compete. Chloride is highly concentrated, so chloride is discharged.",{...C,a:"cl",eq:"Anode: 2Cl⁻(aq) → Cl₂(g) + 2e⁻"}],
+ ["Chlorine is greenish yellow. Damp blue litmus paper turns red, then is bleached white.",{...C,a:"cl",test:"lit",eq:"Anode: 2Cl⁻(aq) → Cl₂(g) + 2e⁻"}],
+ ["Sodium ions and hydroxide ions are left behind, making sodium hydroxide. Universal indicator turns purple near the cathode.",{...C,a:"cl",ind:1,eq:"Left in solution: Na⁺ + OH⁻ → NaOH(aq)"}],
+ ["This is the chlor-alkali industry. Chlorine treats water and makes PVC. Hydrogen is used for fuel and margarine. Sodium hydroxide makes soap and paper.",{...C,a:"cl",ind:1,eq:"2NaCl(aq) + 2H₂O(l) → 2NaOH(aq) + H₂(g) + Cl₂(g)"}]]},
+{t:"Part B: dilute sodium chloride",n:"Concentration matters at the anode. In a real experiment some chlorine may still form, and more forms as the solution becomes concentrated.",b:[
+ ["Now dilute the solution. At the cathode nothing changes. Hydrogen ions are discharged and hydrogen gas forms.",{...D,c:1,eq:"Cathode: 2H⁺(aq) + 2e⁻ → H₂(g)"}],
+ ["At the anode, chloride is now very low in concentration, so hydroxide is preferentially discharged. Oxygen forms.",{...D,c:1,a:"o",eq:"Anode: 4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻"}],
+ ["A glowing splint relights in oxygen.",{...D,c:1,a:"o",test:"glow",eq:"Anode gas: O₂(g)"}],
+ ["Sodium and chloride ions stay behind. Water is being used up, so the salt solution slowly becomes more concentrated. You collect two volumes of hydrogen for every one volume of oxygen.",{...D,c:1,a:"o",eq:"2H₂O(l) → 2H₂(g) + O₂(g)    H₂ : O₂ = 2 : 1"}]]},
+{t:"The Showdown",n:"State both the product AND the observation. 'Bubbles' alone does not identify a gas.",b:[
+ ["Showdown time! The cathode gives hydrogen both times. The big difference is at the anode, and that changes what is left in solution.",{card:"table"}]]},
+{t:"Who gets discharged?",n:"With an active electrode, such as a copper anode, the anode itself dissolves. These rules for gases assume inert electrodes.",b:[
+ ["At the cathode, the less reactive element wins. Hydrogen is below sodium in the reactivity series.",{card:"r1"}],
+ ["At the anode, a concentrated halide wins. In dilute solution, hydroxide wins. Sulfate and nitrate stay in solution.",{card:"r2"}],
+ ["The electrode matters too. Graphite and platinum are inert, but a copper anode would dissolve.",{card:"r3"}]]},
+{t:"Quick quiz",n:"Ask students to justify each answer aloud before they tap it.",b:[
+ ["Your turn! Answer three questions.",{card:"quiz",hold:1}]]},
+{t:"3 things to remember",n:"Exit ticket: name the ions left in solution for each cell. Do not confuse them with the ions discharged.",b:[
+ ["Remember three things. One, four ions are present. Two, hydrogen forms at the cathode. Three, concentrated brine gives chlorine, but dilute solution gives oxygen. Case closed!",{card:"sum"}]]}
+];
+
+/* ---------- Apparatus drawing ---------- */
+const svg=$("lab");
+const tube=x=>`<path d="M${x-32} 330V125q0-25 32-25t32 25V330" fill="#ffffff14" stroke="#cfe0ff" stroke-width="3"/>`;
+svg.innerHTML=`
+<rect x="150" y="165" width="500" height="235" fill="#2b79d955"/>
+<radialGradient id="ui"><stop stop-color="#b03cff"/><stop offset="1" stop-color="#b03cff" stop-opacity="0"/></radialGradient>
+<circle id="ind" cx="250" cy="300" r="120" fill="url(#ui)" opacity="0"/>
+<path d="M150 90V400H650V90" fill="none" stroke="#cfe0ff" stroke-width="5"/>
+<path d="M550 400V455H250V400" fill="none" stroke="#ffb347" stroke-width="5"/>
+<rect x="239" y="265" width="22" height="135" fill="#666f80"/><rect x="539" y="265" width="22" height="135" fill="#666f80"/>
+<rect id="g1" x="220" y="103" width="60" height="0" fill="#e8f4ff99"/><rect id="g2" x="520" y="103" width="60" height="0"/>
+${tube(250)}${tube(550)}
+<rect x="340" y="432" width="120" height="46" rx="8" fill="#e8503a"/>
+<text x="400" y="461">− Battery +</text>
+<text x="200" y="430">Cathode (−)</text><text x="600" y="430">Anode (+)</text>
+<text id="l1" x="135" y="135"></text><text id="l2" x="680" y="135"></text>
+<g id="dots"></g><g id="bub"></g><g id="ions"></g><g id="test"></g>`;
+const NS="http://www.w3.org/2000/svg";
+function mk(parent,html){const g=document.createElementNS(NS,"g");g.innerHTML=html;$(parent).appendChild(g);return g}
+const dots=[...Array(14)].map(()=>mk("dots",'<circle r="6" fill="#fff36b"/>'));
+const bubbles=[...Array(24)].map((_,i)=>({el:mk("bub",'<circle r="6" fill="none" stroke="#fff" stroke-width="2"/>'),side:i%2,p:Math.random()}));
+let ions=[];
+const KIND={Na:["#ff9a2e",20,SODI],Cl:["#27b85a",21,CHLO],H:["#e8384f",15,HYD],OH:["#2f7bff",19,HOX],W:["#7fd4ff",6,""]};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function makeIons(dil){
+  $("ions").innerHTML="";ions=[];
+  const n=dil?{Na:3,Cl:3,H:5,OH:5,W:14}:{Na:8,Cl:8,H:3,OH:3,W:8};
+  for(const k in n)for(let i=0;i<n[k];i++){
+    const [c,r,lab]=KIND[k];
+    const face=k=="W"?"":`<circle cx="-5" cy="${-r/3}" r="2.5"/><circle cx="5" cy="${-r/3}" r="2.5"/><text y="${r*.65}" style="font-size:${r*.7}px">${lab}</text>`;
+    ions.push({k,x:rnd(180,620),y:rnd(200,380),vx:rnd(-30,30),vy:rnd(-30,30),el:mk("ions",`<circle r="${r}" fill="${c}"/>${face}`)});
+  }
+}
+
+/* ---------- State ---------- */
+let si=0,bi=0,playing=false,muted=false,el=0,spoken=false,tok=0,V={},gas=0,clock=0,dilNow=null,finished=false;
+const synth=window.speechSynthesis;
+const speed=()=>+$("speed").value;
+const say=t=>t.replace(/Cl⁻/g,"chloride").replace(/OH⁻/g,"hydroxide");
+function speak(){
+  const my=++tok;spoken=false;
+  if(!synth)return;
+  synth.cancel();
+  if(muted)return;
+  const u=new SpeechSynthesisUtterance(say(S[si].b[bi][0]));
+  const voices=synth.getVoices();
+  u.voice=voices.find(v=>v.lang=="en-GB")||voices.find(v=>v.lang.startsWith("en"))||null;
+  u.lang="en-GB";u.rate=speed();
+  u.onend=u.onerror=()=>{if(my==tok)spoken=true};
+  synth.speak(u);
+}
+function hush(){tok++;synth&&synth.cancel()}
+function show(){
+  const sc=S[si],[text,st]=sc.b[bi];V=st;el=0;finished=false;
+  $("title").textContent=`${si+1}. ${sc.t}`;
+  $("sub").textContent=text;$("note").textContent="Teacher note: "+sc.n;
+  $("lab").style.display=$("eq").style.display=st.lab?"":"none";
+  $("card").style.display=st.card?"":"none";
+  if(st.card)card(st.card);
+  if(st.lab){
+    $("eq").textContent=st.eq||"";
+    const d=!!st.dil;
+    if(d!==dilNow||bi==0){dilNow=d;makeIons(d);gas=0}
+    $("ions").style.display=(st.ions||st.on)?"":"none";
+    $("ind").setAttribute("opacity",st.ind?.8:0);
+    $("l1").textContent=st.c?"H₂":"";
+    $("l2").textContent=st.a?(st.a=="cl"?"Cl₂":"O₂"):"";
+    $("g2").setAttribute("fill",st.a=="cl"?"#d4ee3faa":"#9ff5ff99");
+    test(st.test);
+  }
+  const all=S.flatMap(s=>s.b),done=S.slice(0,si).reduce((n,s)=>n+s.b.length,0)+bi+1;
+  $("fill").style.width=100*done/all.length+"%";
+  if(playing)speak();
+}
+function splint(x,glow){return `<path d="M${x-90} 45L${x-20} 80" stroke="#d9a066" stroke-width="7"/><circle class="splint" cx="${x-18}" cy="81" r="${glow?7:13}" fill="${glow?"#ff4b2b":"#ffb000"}"/>`}
+function test(k){
+  $("test").innerHTML=
+   k=="pop"?splint(250)+'<text class="pop" x="330" y="70" style="font-size:36px;fill:#ffd23f">POP!</text>':
+   k=="lit"?'<rect class="litmus" x="538" y="35" width="24" height="70" fill="#2f6bff"/><text x="660" y="65">damp blue litmus</text>':
+   k=="glow"?splint(550,1)+'<circle class="splint" cx="532" cy="81" r="17" fill="#ffd23f" style="animation-delay:1s"/><text x="660" y="65">relights!</text>':"";
+}
+function card(k){
+  const c=$("card"),chips=(a,hi)=>a.map(x=>`<span class="win${hi.includes(x)?" hi":""}">${x}</span>`).join("");
+  if(k=="title")c.innerHTML=`<h2>The Ion City Chase</h2><p>Same salt, different results. Why?</p><p style="font-size:3rem">🧂 ⚡ 🏙️ ❓</p>`;
+  if(k=="table"){
+    const R=[["","Concentrated","Dilute"],["Cathode (−)","H₂(g)","H₂(g)"],["Anode (+)","Cl₂(g)","O₂(g)"],["Left in solution","NaOH(aq)","NaCl(aq), more concentrated"],["Cathode test","squeaky pop","squeaky pop"],["Anode test","litmus red, then white","glowing splint relights"]];
+    c.innerHTML="<table>"+R.map((r,i)=>`<tr class="${i==2?"diff":"row"}" style="animation-delay:${i==2?0:i*.4}s">${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join("")}</tr>`).join("")+"</table>";
+  }
+  if(k=="r1")c.innerHTML=`<h2>Cathode scoreboard</h2><p>Most reactive to least reactive</p>${chips(["K","Na","Ca","Mg","Al","Zn","Fe","H","Cu","Ag"],["Na","H"])}<p>H⁺ beats Na⁺</p>`;
+  if(k=="r2")c.innerHTML=`<h2>Anode scoreboard</h2><p>Concentrated halide: ${chips(["Cl⁻ wins","OH⁻"],["Cl⁻ wins"])}</p><p>Dilute: ${chips(["OH⁻ wins","Cl⁻"],["OH⁻ wins"])}</p><p>SO₄²⁻ and NO₃⁻ stay in solution</p>`;
+  if(k=="r3")c.innerHTML=`<h2>Check the gate</h2><p>${chips(["Graphite: inert","Platinum: inert","Copper anode: dissolves"],["Copper anode: dissolves"])}</p>`;
+  if(k=="sum")c.innerHTML=`<h2>Case closed!</h2>`+["Four ions: Na⁺, Cl⁻, H⁺, OH⁻","Cathode (−): H₂ in both","Anode (+): concentrated gives Cl₂, dilute gives O₂"].map((x,i)=>`<p class="win hi" style="display:block;animation:in .8s ${i*2}s both">${i+1}. ${x}</p>`).join("")+`<p style="font-size:3rem">🎉⚡🏆</p>`;
+  if(k=="quiz")quiz(0,0);
+}
+const Q=[
+["What forms at the anode in dilute NaCl?",["Chlorine","Oxygen","Sodium"],1,"OH⁻ is preferentially discharged because Cl⁻ is very low in concentration."],
+["Why is sodium NOT formed at the cathode?",["Na⁺ is negative","Sodium is more reactive than hydrogen","There is no Na⁺"],1,"H⁺ is discharged; Na⁺ stays in solution."],
+["What is left after electrolysing concentrated brine?",["Sodium hydroxide solution","Pure water","Hydrochloric acid"],0,"H⁺ and Cl⁻ leave as gases, so Na⁺ and OH⁻ remain."]];
+function quiz(i,score){
+  const c=$("card");
+  if(i==3){c.innerHTML=`<h2>Score: ${score} / 3</h2><button id="go">Continue to summary</button> <button id="again">Try again</button>`;
+    $("go").onclick=()=>{jump(8);setPlay(true)};$("again").onclick=()=>quiz(0,0);return}
+  const [q,o,a,why]=Q[i];
+  c.innerHTML=`<h3>Question ${i+1}: ${q}</h3>${o.map(x=>`<button class="opt">${x}</button>`).join("")}<p id="fb"></p>`;
+  const bs=[...c.querySelectorAll(".opt")];
+  bs.forEach((b,j)=>b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);bs[a].classList.add("good");if(j!=a)b.classList.add("bad");
+    $("fb").innerHTML=`${j==a?"Correct!":"Not quite."} ${why}<br><button id="nq">Continue</button>`;
+    $("nq").onclick=()=>quiz(i+1,score+(j==a));
+  });
+}
+
+/* ---------- Controls ---------- */
+function setPlay(p){
+  playing=p;$("play").textContent=p?"⏸ Pause":"▶ Play";
+  $("stage").classList.toggle("paused",!p);
+  if(p){el=0;speak()}else hush();
+}
+function jump(n){hush();si=Math.max(0,Math.min(S.length-1,n));bi=0;dilNow=null;show()}
+$("play").onclick=()=>{if(!playing&&finished&&si==S.length-1)jump(0);setPlay(!playing)};
+$("prev").onclick=()=>jump(si-1);
+$("next").onclick=()=>jump(si+1);
+$("replay").onclick=()=>{jump(si);if(!playing)setPlay(true)};
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇 Unmute":"🔊 Mute";if(muted)hush();else if(playing){el=0;speak()}};
+$("speed").onchange=()=>{if(playing){el=0;speak()}};
+$("tn").onclick=()=>$("note").hidden=!$("note").hidden;
+
+/* ---------- Animation loop ---------- */
+let last=performance.now();
+function frame(now){
+  const real=Math.min((now-last)/1000,.05);last=now;
+  const dt=playing?real*speed():0;clock+=dt;
+  if(playing&&!V.hold&&!finished){
+    el+=real;
+    const est=S[si].b[bi][0].split(" ").length/2.4/speed()+1;
+    // wait for narration; fall back to a timer when muted or no voice is available
+    const ready=(muted||!synth)?el>est:(spoken&&el>2)||el>est*2+5;
+    if(ready){
+      if(bi<S[si].b.length-1){bi++;show()}
+      else if(si<S.length-1){si++;bi=0;show()}
+      else{finished=true;setPlay(false)}
+    }
+  }
+  if(V.lab&&dt){
+    for(const p of ions){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.x<170||p.x>630){p.vx*=-1;p.x=Math.max(170,Math.min(630,p.x))}
+      if(p.y<190||p.y>385){p.vy*=-1;p.y=Math.max(190,Math.min(385,p.y))}
+      if(V.on&&p.k!="W"){
+        const left=p.k=="Na"||p.k=="H";
+        const wins=(p.k=="H"&&V.c)||(p.k=="Cl"&&V.a=="cl")||(p.k=="OH"&&V.a=="o");
+        const tx=left?(wins?250:320):(wins?550:480);
+        p.x+=(tx-p.x)*dt*.5;
+        if(wins){p.y+=(320-p.y)*dt*.3;if(Math.abs(p.x-tx)<14){p.x=rnd(340,460);p.y=rnd(200,380)}}
+      }
+    }
+    if(V.a||V.c)gas=Math.min(150,gas+dt*9);
+  }
+  for(const p of ions)p.el.setAttribute("transform",`translate(${p.x},${p.y})`);
+  $("g1").setAttribute("height",V.c?gas:0);
+  $("g2").setAttribute("height",V.a?gas*(V.a=="o"?.5:1):0);
+  dots.forEach((d,i)=>{
+    // electrons: anode (right) → battery → cathode (left)
+    let s=(clock*90+i*410/14)%410,x,y;
+    if(s<55){x=550;y=400+s}else if(s<355){x=550-(s-55);y=455}else{x=250;y=455-(s-355)}
+    d.setAttribute("transform",`translate(${x},${y})`);d.style.display=V.on?"":"none";
+  });
+  bubbles.forEach(b=>{
+    const active=b.side?V.a:V.c;
+    b.p=(b.p+dt*.5)%1;
+    const x=(b.side?550:250)+Math.sin(b.p*20)*9,y=270-b.p*(165-gas*(b.side&&V.a=="o"?.5:1));
+    b.el.setAttribute("transform",`translate(${x},${y})`);
+    b.el.style.display=active&&(b.side==0||V.a!="o"||b.p*24%2<1)?"":"none";
+    b.el.firstChild.setAttribute("stroke",b.side&&V.a=="cl"?"#e4ff4a":"#fff");
+  });
+  requestAnimationFrame(frame);
+}
+show();$("stage").classList.add("paused");requestAnimationFrame(frame);
+</script>
+</body>
+</html>
